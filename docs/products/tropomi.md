@@ -184,6 +184,14 @@ selection's quality level (user decision 2026-11-25; gridding/CLAUDE.md,
 | set | selection | frequency, grid | period | tag |
 | --- | --- | --- | --- | --- |
 | `clear_or_low_cloud` | as above (Schneider et al. 2022 Table 1, T23, T24) | `day`, `latlon_0p25x0p25` | 2017-11-08 to 2025-11-30 | **`v8.1-verified-20261125`** (built 2026-11-11 as `wisosat.tropomi.v_8_1.day...`, tag `v8.1-verified-20261111`; renamed to carry its set and verified again 2026-11-25, values unchanged; gridding/TESTING.md) |
+| `clear_or_low_cloud` | as above | `day`, `latlon_0p5x0p5` and `latlon_1p0x1p0` | 2017-11-08 to 2025-11-30 | **`v8.1-verified-20261125`** (request W2, built 2026-11-25, finalized 2026-11-30; the same rows gridded as at 0.25°) |
+| `clear` | as above without the low-cloud row: clear sky only (Schneider et al. 2022 Table 1, T23, T24) | `day`, `latlon_0p25x0p25`, `latlon_0p5x0p5` and `latlon_1p0x1p0` | 2017-11-08 to 2025-11-30 | **`v8.1-verified-20261125`** (request W3, built 2026-11-25, finalized 2026-11-30; checked a subset of `clear_or_low_cloud` in every cell-day, `tools/verify_subset.py`) |
+
+The sums of the two sets add: `clear_or_low_cloud` minus `clear` is the
+low-cloud row alone, on the same grid and day. `clear` keeps ~29% of the
+`clear_or_low_cloud` rows but only ~20% of the weight Σw: its scenes are
+drier. It holds ~95% of the σ-weighted sums (Σw²σ², ΣwWσ²), so the clear
+scenes carry nearly all of the noise variance (gridding/TESTING.md).
 
 ## Build details (built 2026-10-14; every file audited 2026-10-16; bench next)
 

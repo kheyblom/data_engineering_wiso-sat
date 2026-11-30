@@ -4,7 +4,8 @@ Read this first in a new session. Update it whenever work lands.
 
 ## Where we are (2026-11-25)
 
-- **In progress: requests W1-W3 from `isotopes_transpiration`**
+- **Done: requests W1-W3 from `isotopes_transpiration`** (2026-11-30;
+  the project handoff updated with paths and tag)
   (`/glade/work/kheyblom/projects/isotopes_transpiration/docs/handoffs/data-engineering-requests.md`;
   GLEAM's G1 is built in `data_engineering_gleam` on the same 0.5° and 1°
   grids).
@@ -29,13 +30,15 @@ Read this first in a new session. Update it whenever work lands.
     8309193/8309194). Finalized 2026-11-30 (user sign-off): `--attrs`, tag
     **`v8.1-verified-20261125`** on all 85, `--gc` dry run 0 to collect.
     `temporal.source_tag` set (`3ed3af7`).
-  - **Running (2026-11-30):** rechunk W2 8352513 (32 GB, 2 h) -> verify
-    temporal 8352514; rechunk W3 8352515 (96 GB, 5 h: the 0.25° rechunk
-    ran at its 64 GB limit on 2026-11-11) -> verify temporal 8352516; W3
-    subset check `tools/verify_subset.py` via qcmd (16 cpus, 3 h, both
-    tags `v8.1-verified-20261125`), log `logs/verify_subset_tropomi_clear.log`.
-    Then finalize temporal for each (sign-off), the docs (TESTING.md,
-    `docs/products/tropomi.md` table) and the project handoff.
+  - **W2, W3 temporal finalized (2026-11-30):** rechunks 8352513/8352515,
+    verify temporal 3,026 and 4,539 checks, 0 failures; the same tag on
+    both layouts (user decision), 170 stores in all. W3 subset check
+    (`tools/verify_subset.py`, every cell-day of 3 grids): 27 pairs, 0
+    failures, no value over its superset's at all. TESTING.md, "TROPOMI
+    0.5° and 1°, and the `clear` set"; `docs/products/tropomi.md`,
+    "Gridded stores".
+  - The 0.25° rechunk peaked at 33 GiB of 96 (it hit 64 of 64 on
+    2026-11-11): 64 GB is enough; the earlier peak was likely page cache.
 
 - **AIRS v1 1° daily finalized** (2026-11-15; TESTING.md Tier 3, "AIRS
   production"): four store sets, `v_1.rs.all`, `v_1.rs.daytime`,

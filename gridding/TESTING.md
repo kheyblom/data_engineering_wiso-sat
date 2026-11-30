@@ -298,6 +298,55 @@ anew. Code `0c4a853`; each `--apply` signed off.
   to collect. The stores also keep `v8.1-verified-20261111`, whose snapshot
   holds the old path attributes and text; the values are the same.
 
+### TROPOMI 0.5° and 1°, and the `clear` set (2026-11-25..30, requests W2, W3)
+
+Configs `e95abb0`: `config_grid_0p5_1p0.yaml` (W2: `clear_or_low_cloud` at
+0.5° and 1°) and `config_grid_clear.yaml` (W3: `clear` at 0.25°, 0.5° and
+1°); spatial chunks the same in cells as 0.25° (user decision). Every job on
+develop; each `--apply` signed off. Tag **`v8.1-verified-20261125`** on all
+170 stores, both layouts (one tag per set on both layouts, user decision
+2026-11-30, though the temporal verifies ran 2026-11-30).
+
+- **Builds** (18 cpus, 64 GB, 6 h; started at `e95abb0`, the resume jobs
+  found nothing to do): 2,945 days each, 2017-11-08 to 2025-11-30.
+
+  | set | job | wall | rows | pass quality | over a threshold | not griddable | gridded |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | W2 `clear_or_low_cloud` | 8308418 | 257.9 min | 32,657,526,234 | 9,478,601,443 | 346,139 | 26,376 | 9,478,228,928 |
+  | W3 `clear` | 8308421 | 210.5 min | 32,657,526,234 | 2,773,267,445 | 22,837 | 22,224 | 2,773,222,384 |
+
+  W2's counts equal the 0.25° build's (`logs/grid_tropomi.log`) in every
+  column: the same selection, read independently of the grid. 0 missing an
+  input. Both ran beside each other and the W1 verifies, ~4.3-5.7 s a day.
+- **Verify spatial** (8309193, 8309194; 2 cpus): W2 **1,258 checks over 34
+  stores**, W3 **1,887 over 51**, 0 failures.
+- **Finalize spatial** (2026-11-30): `--attrs`, `--tag`; `--gc` dry runs 0
+  to collect. `temporal.source_tag` set in `3ed3af7`.
+- **Rechunk** (2 cpus): W2 8352513, 28 min, peak 17.3 GiB of 32; W3
+  8352515, 76 min, peak 33.2 GiB of 96 (the 0.25° rechunk of 2026-11-11 hit
+  its whole 64 GB request; here, at 96, it peaked at about half that, so
+  that peak was probably page cache, not need). The 0.25° float64 sums took
+  190-290 s each, against 420-1,188 s on 2026-11-11.
+- **Verify temporal** (8352514, 8352516; 2 cpus): W2 **3,026 checks**, W3
+  **4,539**, 0 failures; sampled tiles x periods equal bit for bit to the
+  tagged spatial stores.
+- **Finalize temporal**: `--attrs`, `--tag`; `--gc` dry runs 0 to collect;
+  `--status`: all 170 stores tagged, no attribute missing.
+- **Subset check** (`tools/verify_subset.py`, `b0c6d8a`; qcmd job 8352523,
+  16 cpus, 5.4 min; `logs/verify_subset_tropomi_clear.log`): `clear` against
+  `clear_or_low_cloud` at both tags, on every cell of every day of the 3
+  grids, `observation_count` and the 8 ordered sums: **27 pairs, 0
+  failures**, and not one value over its superset's even before the 1e-10
+  tolerance; no cell occupied only in `clear`; nothing non-finite. Peak
+  memory was the whole 32 GiB request (page cache from reading ~300 GiB,
+  exit 0). Shares of the `clear_or_low_cloud` totals held by `clear`, the
+  same on every grid where the quantity adds across cells: area Σa 0.307,
+  Σw 0.198, ΣwA 0.214, ΣwW 0.158, Σwδ² 0.244; but Σw²σ² 0.95 and ΣwWσ²
+  0.94: the clear scenes are the drier ones (less weight per area) and
+  carry nearly all of the noise variance.
+- **Sizes:** W2 0.5° 38 GiB and 1° 11 GiB per layout; W3 0.25° 61 GiB,
+  0.5° 20 GiB, 1° 6.5 GiB per layout.
+
 ### AIRS production (2026-11-14)
 
 1° lat/lon at day (D6), four store sets (D7): `v_1.rs.all`,
