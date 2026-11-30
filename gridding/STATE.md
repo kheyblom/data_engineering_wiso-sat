@@ -21,13 +21,21 @@ Read this first in a new session. Update it whenever work lands.
     checks, 0 failures), tag **`v8.1-verified-20261125`** on all 34 (they
     keep `v8.1-verified-20261111`); TESTING.md, "TROPOMI 0.25° renamed".
     `temporal.source_tag` stays `v8.1-verified-20261111`.
-  - **W2, W3 builds running** (configs `e95abb0`: `config_grid_0p5_1p0.yaml`,
+  - **W2, W3 spatial finalized** (configs `e95abb0`: `config_grid_0p5_1p0.yaml`,
     `config_grid_clear.yaml`; chunks the same in cells as 0.25°, user
-    decision): W2 job 8308418 (resume 8308419), W3 job 8308421 (resume
-    8308422), develop, 18 cpus, 64 GB, 6 h. Then per config: verify
-    spatial -> finalize -> `temporal.source_tag` -> rechunk -> verify ->
-    finalize temporal. W3 also: `tools/verify_subset.py` (every cell-day,
-    clear <= clear_or_low_cloud; tested on the fixture both ways), as a job.
+    decision). Builds 8308418 (W2, 258 min) and 8308421 (W3, 211 min),
+    develop, 18 cpus, 64 GB; 2,945 days each. Verify spatial: W2 1,258
+    checks over 34 stores, W3 1,887 over 51, 0 failures (jobs
+    8309193/8309194). Finalized 2026-11-30 (user sign-off): `--attrs`, tag
+    **`v8.1-verified-20261125`** on all 85, `--gc` dry run 0 to collect.
+    `temporal.source_tag` set (`3ed3af7`).
+  - **Running (2026-11-30):** rechunk W2 8352513 (32 GB, 2 h) -> verify
+    temporal 8352514; rechunk W3 8352515 (96 GB, 5 h: the 0.25° rechunk
+    ran at its 64 GB limit on 2026-11-11) -> verify temporal 8352516; W3
+    subset check `tools/verify_subset.py` via qcmd (16 cpus, 3 h, both
+    tags `v8.1-verified-20261125`), log `logs/verify_subset_tropomi_clear.log`.
+    Then finalize temporal for each (sign-off), the docs (TESTING.md,
+    `docs/products/tropomi.md` table) and the project handoff.
 
 - **AIRS v1 1° daily finalized** (2026-11-15; TESTING.md Tier 3, "AIRS
   production"): four store sets, `v_1.rs.all`, `v_1.rs.daytime`,
